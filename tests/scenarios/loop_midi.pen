@@ -1,0 +1,51 @@
+# The loop's notes out (SYSTEM's LOOP NOTES OUT): off as made; on, every layer's notes as they sound go out on
+# MIDI CHANNEL + 2 (channel 3 here), never on VOX's channel (the keys' own, 1). Each one gets its note-off: as
+# its layer lets it go, when the setting goes off, and when the clock stops
+autoplay 0
+wait 300
+tap REC
+wait 100
+key w0 down
+wait 400
+key w0 up
+wait 300
+key w2 down
+wait 400
+key w2 up
+wait 1500
+tap REC
+wait 100
+expect looper 2
+expect notes_out1 2
+wait 6000
+expect notes_out3 0
+expect notes_out1 2
+# on: channel 3
+tap GLO
+turn SELECT -20
+turn SELECT 4
+expect row 4
+turn K1 1
+shot loop_notes_out.png
+tap HOME
+wait 6000
+expect notes_out3 >1
+expect notes_out1 2
+# off while it plays: nothing more out, nothing left sounding
+tap GLO
+turn K1 -1
+wait 300
+expect held_out3 0
+tap HOME
+wait 3000
+expect held_out3 0
+# on again, then the clock stops: let go
+tap GLO
+turn K1 1
+tap HOME
+wait 2000
+tap SEQ
+wait 300
+expect playing 0
+expect held_out3 0
+expect notes_out1 2

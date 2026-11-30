@@ -35,7 +35,7 @@ typedef struct {
                                           * (a spare byte to 1.6: DRONE) */
     uint8_t knobs;                       /* 1: CONTROLLER, on HOME the seven knobs send fixed CCs (ui.c CTL_CC) and
                                           * leave Penumbra be; 0 (a spare byte to 1.8): PENUMBRA, as ever */
-    uint8_t rsv[1];
+    uint8_t loop_out;                    /* 1: the loop's notes out on MIDI CHANNEL + 2 (0, and a spare byte to 1.13: not) */
     uint8_t fx[EF_N];                   /* the FX page (engine.h EF_*) */
     uint8_t ctl[7];                      /* CONTROLLER: each knob's value, 0..127 (K1-K4, SELECT, ALGO, PRESET) */
     uint8_t rsv2[28 - EF_N - 7];

@@ -4,7 +4,7 @@
 autoplay 0
 wait 300
 tap GLO
-turn SELECT 5
+turn SELECT 6
 tap SEL
 expect knobs 1
 tap HOME
@@ -54,7 +54,7 @@ turn K4 -2
 expect cc_out77 6
 # RELATIVE: each turn how far and which way (64 + n, 64 - n), no end on the FM-1's side
 tap GLO
-turn SELECT 5
+turn SELECT 6
 tap SEL
 expect knobs 2
 tap HOME

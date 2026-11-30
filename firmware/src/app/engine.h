@@ -141,6 +141,8 @@ void engine_scene_swap(int a, int b);              /* two scenes change places (
 int engine_midi_take(uint32_t *pkt);
 void engine_midi_send(int status, int d1, int d2);
 void engine_midi_notes_out(int on);
+void engine_midi_loop_out(int on);                 /* the loop's notes out, on MIDI's channel + 2 (its own: a DAW records
+                                                    * the loop apart, and nothing comes back in as played) */
 void engine_morph(int detents);                    /* MORPH: toward the next scene (+), the one before (-) */
 void engine_journey_loaded(void);                  /* eng_jr is a new journey: start it from its scene */
 void engine_drone_key(int voice);                  /* a black key: the voice by its MODE (HOLD: latch) */

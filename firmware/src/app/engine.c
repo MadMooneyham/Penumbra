@@ -488,6 +488,12 @@ int engine_vox_probe(int what)                   /* (tests) a looped note soundi
     }
     return what == 4 ? n : -1;
 }
+static void lo_on(int m, int vel);              /* (the loop's notes out: below, with MIDI) */
+static void lo_off(int m);
+static void lo_flush(void);
+static uint32_t lo_chan(void);
+static volatile uint8_t loop_out;
+static uint8_t lo_n[128], lo_ch, lo_any;
 static void ls_on(void *x, int code, int vel, int tag, int layer)
 {
     const int snd = tag & 15, m = jr_code_note(&jr, code) + 12 * ((tag >> 4) - 1);   /* (the layer's octave) */
@@ -495,6 +501,7 @@ static void ls_on(void *x, int code, int vel, int tag, int layer)
     (void)x;
     *midi = (uint8_t)(m < 0 ? m + 12 : m > 127 ? m - 12 : m);
     *s = (uint8_t)((snd ? snd - 1 : eng_jr.vcur) % JR_VSOUNDS);
+    lo_on(*midi, vel);
     {
         const int i = vox_on(*midi, vel, *s, OWN_LOOP + layer % LP_LAYERS);
         vox_mod_t md;
@@ -506,6 +513,7 @@ static void ls_on(void *x, int code, int vel, int tag, int layer)
 static void ls_off(void *x, int code, int layer)
 {
     (void)x;
+    lo_off(lp_midi[layer % LP_LAYERS][code & 255]);
     vox_note_off_o(&vox, lp_midi[layer % LP_LAYERS][code & 255], lp_snd[layer % LP_LAYERS][code & 255],
                    OWN_LOOP + layer % LP_LAYERS);
 }
@@ -891,12 +899,15 @@ static void clk_stopped(void *x)
     (void)x;
     drone_end_swells(&dn);
     looper_quiet(&lp, &LSINK);
+    lo_flush();
     if (jr.playing)
         jr_stop(&jr, &JSINK);
 }
 static void looper_tick(uint32_t n)             /* each block: the looper on to where the clock is */
 {
     uint32_t step = (uint32_t)(44100.0f * 15.0f / fm_maxf(tclock_tempo(&eng_clock), 20.0f)), now, sub;
+    if (lo_any && (!loop_out || !midi_ch || lo_ch != lo_chan()))
+        lo_flush();                              /* (LOOP NOTES OUT off, or another channel: what was sent, let go) */
     if (!eng_clock.playing || !eng_steps || testing)
         return;
     lp_frames += n;
@@ -934,6 +945,38 @@ void engine_midi_notes_out(int on) { notes_out = (uint8_t)(on != 0); }
 static void midi_send(uint32_t st, uint32_t d1, uint32_t d2)   /* (audio ISR: the one that writes the ring) */
 {
     plat_midi_out((st >> 4) | st << 8 | (d1 & 0x7Fu) << 16 | (d2 & 0x7Fu) << 24);
+}
+/* the loop's notes out (SYSTEM's LOOP NOTES OUT): every layer's, as they sound, on MIDI's channel + 2. Each note
+ * sent is counted (two layers can play the same one), so every one gets its note-off: when its layer lets it go,
+ * or at once if the setting or the channel changes or the clock stops */
+void engine_midi_loop_out(int on) { loop_out = (uint8_t)(on != 0); }
+static uint32_t lo_chan(void) { return (midi_ch + 1u) % 16u; }   /* (channel midi_ch + 2, 0-based) */
+static void lo_flush(void)
+{
+    int m;
+    for (m = 0; m < 128; m++)
+        for (; lo_n[m]; lo_n[m]--)
+            midi_send(0x80u | lo_ch, (uint32_t)m, 0u);
+    lo_any = 0;
+}
+static void lo_on(int m, int vel)
+{
+    if (!loop_out || !midi_ch || testing)
+        return;
+    if (lo_any && lo_ch != lo_chan())
+        lo_flush();
+    lo_ch = (uint8_t)lo_chan();
+    midi_send(0x90u | lo_ch, (uint32_t)(m & 127), (uint32_t)(vel > 0 ? vel : 1));
+    if (lo_n[m & 127] < 255u)
+        lo_n[m & 127]++;
+    lo_any = 1;
+}
+static void lo_off(int m)
+{
+    if (!lo_n[m & 127])
+        return;
+    lo_n[m & 127]--;
+    midi_send(0x80u | lo_ch, (uint32_t)(m & 127), 0u);
 }
 
 static void midi_in(uint32_t pkt)

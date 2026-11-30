@@ -551,6 +551,7 @@ pitch. Only the WARP throw bends them. Each scene can move the reverb further wi
 | FOLLOW CLOCK IN | Follows MIDI clock and start/stop from outside |
 | MIDI CHANNEL | VOX's notes, the CCs and program changes, 1-16, or off; the black keys use the next channel (section 9) |
 | MIDI NOTES OUT | Sends the notes played |
+| LOOP NOTES OUT | OFF, or ON: the loop's notes out on their own channel, MIDI CHANNEL + 2 (section 9) |
 | MIDI CC OUT | Sends the CCs and program changes as things change |
 | KNOBS | PENUMBRA, or CC ABSOLUTE or CC RELATIVE: on HOME the seven knobs are a MIDI controller (section 9) |
 | 2ND CORE | Uses the FM-1's second processor core; applies at the next power-on |
@@ -619,9 +620,15 @@ its own clock.
 **Notes.** VOX plays notes on channel *N*, and sends the notes played on the white keys there (MIDI NOTES
 OUT). The black keys go out on channel *N*+1 as notes 36 to 46, one for each key from black 1 to black 11.
 Notes 36 to 46 coming in on that channel press those keys, so the DAW can play the drone, the kick, BLOOM
-and the VOX sounds back exactly as they were played. The loop's own notes are not sent; the hands' were, as
-they were played. A DAW track recording the FM-1's notes and sending them back to it plays every note twice,
-so its output belongs elsewhere. ALL NOTES OFF (CC 123) ends VOX's notes.
+and the VOX sounds back exactly as they were played. A DAW track recording the FM-1's notes and sending them
+back to it plays every note twice, so its output belongs elsewhere. ALL NOTES OFF (CC 123) ends VOX's notes.
+
+**The loop's notes.** With LOOP NOTES OUT on (SYSTEM; off as made), the loop's notes go out as they play, every
+layer's, on a channel of their own: *N*+2 (channel 3 by default). Each comes with the velocity it was played
+at (through its layer's LEVEL), its layer's octave, and the scene's key as the loop follows it, and each gets its note-off, also when the
+loop stops, a layer is muted, or the setting goes off. Penumbra does not listen on that channel, so a DAW
+recording the loop on a track of its own can send it back without anything playing twice. A DAW track set to
+take every channel records the loop with the hands; set to channel *N*, it takes the hands alone.
 
 **CCs.** Each of these can be automated by the DAW. A change on the FM-1 (by a knob, A/B, a load or a throw)
 sends its CC (MIDI CC OUT), so the DAW can record the moves. A CC coming in is never sent back.

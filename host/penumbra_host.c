@@ -102,6 +102,7 @@ int plat_midi_in(uint32_t *pkt)
 }
 static uint32_t clock_out_count, starts_out, stops_out;
 static uint32_t notes_out[17], ccs_out;           /* note-ons out by channel (1..16); CCs out */
+static uint32_t offs_out[17];                      /* note-offs out by channel (a note-on at 0 too) */
 static int cc_out_last[128], pc_out_last = -1, note_out_last = -1;
 void plat_midi_out(uint32_t pkt)
 {
@@ -114,6 +115,8 @@ void plat_midi_out(uint32_t pkt)
         if ((st & 0xF0) == 0x90 && d2) {
             notes_out[(st & 15) + 1]++;
             note_out_last = (int)d1;
+        } else if ((st & 0xF0) == 0x80 || (st & 0xF0) == 0x90) {
+            offs_out[(st & 15) + 1]++;
         } else if ((st & 0xF0) == 0xB0) {
             ccs_out++;
             cc_out_last[d1] = (int)d2 + 1;                /* (0: never) */
@@ -507,6 +510,8 @@ static int expect(const char *what, const char *val)
         got = (int)(tclock_tempo(&eng_clock) * 10.0f + 0.5f);
     else if (!strncmp(what, "notes_out", 9))        /* notes_outC: note-ons sent on channel C */
         got = (int)notes_out[atoi(what + 9) % 17];
+    else if (!strncmp(what, "held_out", 8))         /* held_outC: notes sent on channel C not yet let go */
+        got = (int)notes_out[atoi(what + 8) % 17] - (int)offs_out[atoi(what + 8) % 17];
     else if (!strcmp(what, "note_out"))             /* the last note-on's note */
         got = note_out_last;
     else if (!strcmp(what, "ccs_out"))

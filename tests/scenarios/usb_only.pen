@@ -2,8 +2,8 @@
 # headphones, line out) fall silent, gliding; when it lets go, or with no computer, they play as FULL.
 wait 1500
 tap GLO
-turn SELECT 9
-expect row 9
+turn SELECT 10
+expect row 10
 tap SEL
 tap SEL
 expect set_usb 2

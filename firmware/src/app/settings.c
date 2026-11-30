@@ -63,6 +63,7 @@ int settings_load(void)
         s.usb_full = 0;
     if (s.home_page > 6)
         s.home_page = 0;
+    s.loop_out &= 1u;
     for (i = 0; i < EF_N; i++)
         if (s.fx[i] > engine_fx_max(i))
             s.fx[i] = FX_DEF[i];
@@ -87,6 +88,7 @@ void settings_apply(void)
     eng_clock.follow = cfg.clk_in;
     engine_midi_ch(cfg.midi_ch);
     engine_midi_notes_out(!(cfg.midi_quiet & 1u));
+    engine_midi_loop_out(cfg.loop_out);
     engine_out_loud(cfg.out_loud);
     engine_usb_full(cfg.usb_full);
     engine_drone_core(cfg.drone_core);

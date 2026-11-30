@@ -209,10 +209,10 @@ static void midi_ctl_send(int status, int d1, int d2)
 
 /* ================================================================ settings === */
 /* SYSTEM's rows: a setting, its choices, and what a change does */
-enum { R_CLKOUT, R_CLKIN, R_MIDICH, R_NOTESOUT, R_CCOUT, R_KNOBS, R_CORES, R_DRNCORE, R_OUTLOUD, R_USBFULL, R_AUTOPLAY,
+enum { R_CLKOUT, R_CLKIN, R_MIDICH, R_NOTESOUT, R_LOOPOUT, R_CCOUT, R_KNOBS, R_CORES, R_DRNCORE, R_OUTLOUD, R_USBFULL, R_AUTOPLAY,
        R_BEND, R_SLEEP, R_RESET, R_ABOUT, NROWS };
 static const char *const ROW_N[NROWS] = {"MIDI CLOCK OUT", "FOLLOW CLOCK IN", "MIDI CHANNEL", "MIDI NOTES OUT",
-                                         "MIDI CC OUT", "KNOBS", "2ND CORE", "DRONE CORE", "OUTPUT LEVEL", "USB AUDIO",
+                                         "LOOP NOTES OUT", "MIDI CC OUT", "KNOBS", "2ND CORE", "DRONE CORE", "OUTPUT LEVEL", "USB AUDIO",
                                          "PLAY AT POWER-ON", "BEND RANGE", "SLEEP", "RESET SOUND", "ABOUT"};
 static const char *const KNOBS_N[] = {"PENUMBRA", "CC ABSOLUTE", "CC RELATIVE"};   /* (on HOME, fixed CCs out: a value, or each turn) */
 /* SLEEP: in so many minutes it lets everything go (this session's: not saved) */
@@ -236,6 +236,7 @@ static int row_get(int r)
     case R_CLKIN: return cfg.clk_in;
     case R_MIDICH: return cfg.midi_ch;
     case R_NOTESOUT: return !(cfg.midi_quiet & 1u);
+    case R_LOOPOUT: return cfg.loop_out;
     case R_CCOUT: return !(cfg.midi_quiet & 2u);
     case R_KNOBS: return cfg.knobs;
     case R_CORES: return !cfg.one_core;
@@ -269,6 +270,12 @@ static void row_text(int r, char *b)
         else
             put_s(b, "OFF");
         break;
+    case R_LOOPOUT:                               /* ON: on its own channel, MIDI CHANNEL's + 2 */
+        if (v && cfg.midi_ch)
+            put_i(put_s(b, "ON, CH "), (cfg.midi_ch + 1) % 16 + 1);
+        else
+            put_s(b, v ? "ON (MIDI OFF)" : "OFF");
+        break;
     case R_RESET: put_s(b, "SEL TWICE"); break;
     case R_ABOUT: put_s(put_s(put_s(b, FW_NAME), " "), PEN_VERSION); break;
     default: put_s(b, ONOFF_N[v ? 1 : 0]); break;
@@ -288,6 +295,7 @@ static void row_set(int r, int v)
     case R_CLKIN: cfg.clk_in = (uint8_t)v; break;
     case R_MIDICH: cfg.midi_ch = (uint8_t)v; break;
     case R_NOTESOUT: cfg.midi_quiet = (uint8_t)((cfg.midi_quiet & ~1u) | (v ? 0u : 1u)); break;
+    case R_LOOPOUT: cfg.loop_out = (uint8_t)v; break;
     case R_CCOUT: cfg.midi_quiet = (uint8_t)((cfg.midi_quiet & ~2u) | (v ? 0u : 2u)); break;
     case R_CORES: cfg.one_core = (uint8_t)!v; break;
     case R_DRNCORE: cfg.drone_core = (uint8_t)v; break;

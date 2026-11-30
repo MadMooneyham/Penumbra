@@ -68,7 +68,7 @@ expect ab_have 1
 tap GLO
 turn ALGO 5
 expect set_bpm 95
-turn SELECT 13
+turn SELECT 14
 tap SEL
 wait 100
 expect vs1.7 12
